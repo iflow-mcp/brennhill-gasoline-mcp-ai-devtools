@@ -1,0 +1,9 @@
+MANIFEST.in
+README.md
+pyproject.toml
+gasoline_agentic_browser_linux_x64/__init__.py
+gasoline_agentic_browser_linux_x64/gasoline
+iflow_mcp_brennhill_gasoline_agentic_browser_linux_x64.egg-info/PKG-INFO
+iflow_mcp_brennhill_gasoline_agentic_browser_linux_x64.egg-info/SOURCES.txt
+iflow_mcp_brennhill_gasoline_agentic_browser_linux_x64.egg-info/dependency_links.txt
+iflow_mcp_brennhill_gasoline_agentic_browser_linux_x64.egg-info/top_level.txt

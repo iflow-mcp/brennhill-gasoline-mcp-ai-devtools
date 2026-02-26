@@ -1,0 +1,9 @@
+Metadata-Version: 2.4
+Name: iflow-mcp_brennhill-gasoline-agentic-browser-linux-x64
+Version: 0.7.9
+Summary: Gasoline Agentic Browser binary for linux-x64
+Author-email: Brennan Hill <noreply@cookwithgasoline.com>
+License-Expression: AGPL-3.0-only
+Project-URL: Homepage, https://cookwithgasoline.com
+Project-URL: Repository, https://github.com/brennhill/gasoline-agentic-browser-devtools-mcp
+Requires-Python: >=3.8

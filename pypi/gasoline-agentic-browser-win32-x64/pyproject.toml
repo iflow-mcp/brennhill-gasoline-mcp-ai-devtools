@@ -1,5 +1,5 @@
 [project]
-name = "gasoline-agentic-browser-win32-x64"
+name = "iflow-mcp_brennhill-gasoline-agentic-browser-win32-x64"
 version = "0.7.9"
 description = "Gasoline Agentic Browser binary for win32-x64"
 requires-python = ">=3.8"

@@ -1,5 +1,5 @@
 [project]
-name = "gasoline-agentic-browser"
+name = "iflow-mcp_brennhill-gasoline-agentic-browser"
 version = "0.7.9"
 description = "Gasoline Agentic Browser is an AI Debugger, Inspector, and Observability toolkit. It acts as Chrome DevTools for AI Agents using the Model Context Protocol (MCP)."
 readme = "README.md"
@@ -31,11 +31,11 @@ classifiers = [
     "Topic :: Software Development :: Testing",
 ]
 dependencies = [
-    "gasoline-agentic-browser-darwin-arm64==0.7.9; sys_platform == 'darwin' and platform_machine == 'arm64'",
-    "gasoline-agentic-browser-darwin-x64==0.7.9; sys_platform == 'darwin' and platform_machine == 'x86_64'",
-    "gasoline-agentic-browser-linux-arm64==0.7.9; sys_platform == 'linux' and platform_machine == 'aarch64'",
-    "gasoline-agentic-browser-linux-x64==0.7.9; sys_platform == 'linux' and platform_machine == 'x86_64'",
-    "gasoline-agentic-browser-win32-x64==0.7.9; sys_platform == 'win32'",
+    "iflow-mcp_brennhill-gasoline-agentic-browser-darwin-arm64==0.7.9; sys_platform == 'darwin' and platform_machine == 'arm64'",
+    "iflow-mcp_brennhill-gasoline-agentic-browser-darwin-x64==0.7.9; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "iflow-mcp_brennhill-gasoline-agentic-browser-linux-arm64==0.7.9; sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "iflow-mcp_brennhill-gasoline-agentic-browser-linux-x64==0.7.9; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "iflow-mcp_brennhill-gasoline-agentic-browser-win32-x64==0.7.9; sys_platform == 'win32'",
 ]
 
 [project.urls]
