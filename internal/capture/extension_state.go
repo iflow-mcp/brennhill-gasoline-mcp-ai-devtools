@@ -116,6 +116,23 @@ func (c *Capture) IsPilotExplicitlyDisabled() bool {
 	return snap.State == PilotStateExplicitlyDisable
 }
 
+// WaitForExtensionConnected polls until the extension connects or timeout expires.
+// Returns true if connected within the window, false if timeout elapsed first.
+// Poll interval is 200ms, matching the extension's sync interval.
+func (c *Capture) WaitForExtensionConnected(timeout time.Duration) bool {
+	if c.IsExtensionConnected() {
+		return true
+	}
+	deadline := time.Now().Add(timeout)
+	for time.Now().Before(deadline) {
+		time.Sleep(200 * time.Millisecond)
+		if c.IsExtensionConnected() {
+			return true
+		}
+	}
+	return false
+}
+
 // IsExtensionConnected returns true if the extension has synced within the
 // disconnect threshold (10s). Returns false if never synced or stale.
 func (c *Capture) IsExtensionConnected() bool {

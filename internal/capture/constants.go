@@ -39,6 +39,10 @@ const (
 
 )
 
+// ExtensionReadinessTimeout is how long requireExtension will wait for a cold-start
+// connection before returning no_data. Tests override this via ToolHandler.extensionReadinessTimeout.
+const ExtensionReadinessTimeout = 5 * time.Second
+
 var (
 	// extensionDisconnectThreshold is how long since last /sync before
 	// the extension is considered disconnected. Pending queries are auto-expired

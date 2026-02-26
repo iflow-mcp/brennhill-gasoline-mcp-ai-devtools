@@ -185,6 +185,10 @@ type ToolHandler struct {
 
 	// Module registry for plugin-style tool dispatch (incremental migration).
 	toolModules *toolModuleRegistry
+
+	// extensionReadinessTimeout overrides the cold-start wait duration for requireExtension.
+	// Zero uses capture.ExtensionReadinessTimeout (5s). Tests set this to 100ms.
+	extensionReadinessTimeout time.Duration
 }
 
 // GetCapture returns the capture instance

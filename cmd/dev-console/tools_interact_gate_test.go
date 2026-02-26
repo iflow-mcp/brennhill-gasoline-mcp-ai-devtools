@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/dev-console/dev-console/internal/capture"
 )
@@ -41,6 +42,8 @@ func newGateTestEnv(t *testing.T) *gateTestEnv {
 	cap := capture.NewCapture()
 	mcpHandler := NewToolHandler(server, cap)
 	handler := mcpHandler.toolHandler.(*ToolHandler)
+	// Keep disconnect tests fast — override the 5s production readiness timeout.
+	handler.extensionReadinessTimeout = 100 * time.Millisecond
 	return &gateTestEnv{handler: handler, server: server, capture: cap}
 }
 
@@ -347,6 +350,27 @@ func TestGateOrder_Extension_BeforeCSP(t *testing.T) {
 // ============================================
 // Diagnostic hint test
 // ============================================
+
+// TestRequireExtension_ConnectsDuringWait verifies the cold-start readiness gate:
+// if the extension connects within the wait window, the gate passes instead of failing.
+func TestRequireExtension_ConnectsDuringWait(t *testing.T) {
+	t.Parallel()
+	env := newGateTestEnv(t)
+	// Override to 500ms so the goroutine has time to connect.
+	env.handler.extensionReadinessTimeout = 500 * time.Millisecond
+
+	// Connect the extension after 200ms — within the readiness window.
+	go func() {
+		time.Sleep(200 * time.Millisecond)
+		env.simulateConnection(t)
+	}()
+
+	req := JSONRPCRequest{JSONRPC: "2.0", ID: json.RawMessage(`1`)}
+	resp, blocked := env.handler.requireExtension(req)
+	if blocked {
+		t.Fatalf("expected requireExtension to pass after late connection, got blocked: %v", resp)
+	}
+}
 
 func TestDiagnosticHint_IncludesCSP(t *testing.T) {
 	t.Parallel()

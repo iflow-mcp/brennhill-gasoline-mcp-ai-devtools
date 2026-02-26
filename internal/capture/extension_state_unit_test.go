@@ -83,6 +83,51 @@ func TestExtensionStateGettersAndBoundaries(t *testing.T) {
 	}
 }
 
+// ============================================
+// WaitForExtensionConnected tests (issue #302)
+// ============================================
+
+func TestWaitForExtensionConnected_AlreadyConnected(t *testing.T) {
+	t.Parallel()
+	c := NewCapture()
+
+	// Simulate extension already connected.
+	c.mu.Lock()
+	c.ext.lastSyncSeen = time.Now()
+	c.mu.Unlock()
+
+	if !c.WaitForExtensionConnected(5 * time.Second) {
+		t.Fatal("WaitForExtensionConnected returned false when extension already connected")
+	}
+}
+
+func TestWaitForExtensionConnected_ConnectsDuringWait(t *testing.T) {
+	t.Parallel()
+	c := NewCapture()
+
+	// Connect after 300ms — within the 1s wait window.
+	go func() {
+		time.Sleep(300 * time.Millisecond)
+		c.mu.Lock()
+		c.ext.lastSyncSeen = time.Now()
+		c.mu.Unlock()
+	}()
+
+	if !c.WaitForExtensionConnected(time.Second) {
+		t.Fatal("WaitForExtensionConnected returned false; expected true after late connection")
+	}
+}
+
+func TestWaitForExtensionConnected_Timeout(t *testing.T) {
+	t.Parallel()
+	c := NewCapture()
+	// Extension never connects.
+
+	if c.WaitForExtensionConnected(100 * time.Millisecond) {
+		t.Fatal("WaitForExtensionConnected returned true; expected false after timeout")
+	}
+}
+
 func TestCaptureTestHelpersAndTTL(t *testing.T) {
 	t.Parallel()
 

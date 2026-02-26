@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/dev-console/dev-console/internal/capture"
 	"github.com/dev-console/dev-console/internal/mcp"
 )
 
@@ -120,11 +121,15 @@ func (h *ToolHandler) requirePilot(req JSONRPCRequest) (JSONRPCResponse, bool) {
 }
 
 // requireExtension returns (resp, true) if the browser extension is not connected,
-// short-circuiting the caller with an immediate structured error (~5ms) instead of
-// queuing a command that would time out after 15s.
+// short-circuiting the caller with a structured error. On cold starts it waits up to
+// ExtensionReadinessTimeout (5s) for the extension to connect before giving up.
 // Usage: if resp, blocked := h.requireExtension(req); blocked { return resp }
 func (h *ToolHandler) requireExtension(req JSONRPCRequest) (JSONRPCResponse, bool) {
-	if h.capture.IsExtensionConnected() {
+	timeout := h.extensionReadinessTimeout
+	if timeout == 0 {
+		timeout = capture.ExtensionReadinessTimeout
+	}
+	if h.capture.WaitForExtensionConnected(timeout) {
 		return JSONRPCResponse{}, false
 	}
 	return JSONRPCResponse{JSONRPC: "2.0", ID: req.ID, Result: mcpStructuredError(
