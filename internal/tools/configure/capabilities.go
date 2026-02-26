@@ -130,6 +130,29 @@ func buildModeIndex(toolName string, modeNames []string) map[string]string {
 	return index
 }
 
+// inferDispatchParam selects the canonical mode/action parameter for a tool.
+// Primary source is schema.required[0]. For alias-friendly schemas that use
+// anyOf/oneOf instead of a top-level required field, fall back to known enum
+// dispatch keys so capabilities output remains stable.
+func inferDispatchParam(inputSchema map[string]any, props map[string]any) string {
+	required := toStringSlice(inputSchema["required"])
+	if len(required) > 0 {
+		return required[0]
+	}
+
+	candidates := []string{"what", "mode", "format", "action"}
+	for _, name := range candidates {
+		prop, ok := props[name].(map[string]any)
+		if !ok {
+			continue
+		}
+		if len(toStringSlice(prop["enum"])) > 0 {
+			return name
+		}
+	}
+	return ""
+}
+
 // BuildCapabilitiesMap transforms tool schemas into machine-readable capability metadata.
 // It preserves legacy fields (dispatch_param, modes, params, description) and adds:
 // - param_details: per-parameter type/enum/default metadata
@@ -173,12 +196,7 @@ func BuildCapabilitiesForTool(tools []mcp.MCPTool, toolName string) (map[string]
 			continue
 		}
 		props, _ := tool.InputSchema["properties"].(map[string]any)
-		required := toStringSlice(tool.InputSchema["required"])
-
-		dispatchParam := ""
-		if len(required) > 0 {
-			dispatchParam = required[0]
-		}
+		dispatchParam := inferDispatchParam(tool.InputSchema, props)
 
 		modes := extractModes(dispatchParam, props)
 
