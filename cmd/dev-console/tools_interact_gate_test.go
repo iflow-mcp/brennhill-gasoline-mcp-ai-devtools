@@ -47,6 +47,15 @@ func newGateTestEnv(t *testing.T) *gateTestEnv {
 	return &gateTestEnv{handler: handler, server: server, capture: cap}
 }
 
+// newGateTestEnvWithTimeout creates a gate test env with an explicit readiness timeout,
+// avoiding the double-override pattern (newGateTestEnv default + manual field write).
+func newGateTestEnvWithTimeout(t *testing.T, timeout time.Duration) *gateTestEnv {
+	t.Helper()
+	env := newGateTestEnv(t)
+	env.handler.extensionReadinessTimeout = timeout
+	return env
+}
+
 // simulateConnection sends a /sync POST to mark extension as connected.
 func (e *gateTestEnv) simulateConnection(t *testing.T) {
 	t.Helper()
@@ -355,13 +364,11 @@ func TestGateOrder_Extension_BeforeCSP(t *testing.T) {
 // if the extension connects within the wait window, the gate passes instead of failing.
 func TestRequireExtension_ConnectsDuringWait(t *testing.T) {
 	t.Parallel()
-	env := newGateTestEnv(t)
-	// Override to 500ms so the goroutine has time to connect.
-	env.handler.extensionReadinessTimeout = 500 * time.Millisecond
+	// 500ms window: goroutine connects at 150ms, caught on the 200ms poll tick.
+	env := newGateTestEnvWithTimeout(t, 500*time.Millisecond)
 
-	// Connect the extension after 200ms — within the readiness window.
 	go func() {
-		time.Sleep(200 * time.Millisecond)
+		time.Sleep(150 * time.Millisecond)
 		env.simulateConnection(t)
 	}()
 

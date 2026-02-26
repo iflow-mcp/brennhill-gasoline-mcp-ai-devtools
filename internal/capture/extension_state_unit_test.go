@@ -5,6 +5,7 @@
 package capture
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -96,7 +97,7 @@ func TestWaitForExtensionConnected_AlreadyConnected(t *testing.T) {
 	c.ext.lastSyncSeen = time.Now()
 	c.mu.Unlock()
 
-	if !c.WaitForExtensionConnected(5 * time.Second) {
+	if !c.WaitForExtensionConnected(context.Background(), 5*time.Second) {
 		t.Fatal("WaitForExtensionConnected returned false when extension already connected")
 	}
 }
@@ -105,15 +106,16 @@ func TestWaitForExtensionConnected_ConnectsDuringWait(t *testing.T) {
 	t.Parallel()
 	c := NewCapture()
 
-	// Connect after 300ms — within the 1s wait window.
+	// Connect at 150ms — before the first 200ms poll tick, giving a comfortable
+	// 50ms margin on the tick at ~200ms before it catches the connection.
 	go func() {
-		time.Sleep(300 * time.Millisecond)
+		time.Sleep(150 * time.Millisecond)
 		c.mu.Lock()
 		c.ext.lastSyncSeen = time.Now()
 		c.mu.Unlock()
 	}()
 
-	if !c.WaitForExtensionConnected(time.Second) {
+	if !c.WaitForExtensionConnected(context.Background(), time.Second) {
 		t.Fatal("WaitForExtensionConnected returned false; expected true after late connection")
 	}
 }
@@ -123,7 +125,7 @@ func TestWaitForExtensionConnected_Timeout(t *testing.T) {
 	c := NewCapture()
 	// Extension never connects.
 
-	if c.WaitForExtensionConnected(100 * time.Millisecond) {
+	if c.WaitForExtensionConnected(context.Background(), 100*time.Millisecond) {
 		t.Fatal("WaitForExtensionConnected returned true; expected false after timeout")
 	}
 }

@@ -43,6 +43,10 @@ const (
 // connection before returning no_data. Tests override this via ToolHandler.extensionReadinessTimeout.
 const ExtensionReadinessTimeout = 5 * time.Second
 
+// extensionReadinessPollInterval matches the extension's /sync heartbeat cadence.
+// Used by WaitForExtensionConnected to pace connection checks.
+const extensionReadinessPollInterval = 200 * time.Millisecond
+
 var (
 	// extensionDisconnectThreshold is how long since last /sync before
 	// the extension is considered disconnected. Pending queries are auto-expired

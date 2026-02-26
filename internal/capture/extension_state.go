@@ -4,7 +4,10 @@
 
 package capture
 
-import "time"
+import (
+	"context"
+	"time"
+)
 
 const (
 	PilotStateAssumedEnabled    = "assumed_enabled"
@@ -116,21 +119,28 @@ func (c *Capture) IsPilotExplicitlyDisabled() bool {
 	return snap.State == PilotStateExplicitlyDisable
 }
 
-// WaitForExtensionConnected polls until the extension connects or timeout expires.
-// Returns true if connected within the window, false if timeout elapsed first.
-// Poll interval is 200ms, matching the extension's sync interval.
-func (c *Capture) WaitForExtensionConnected(timeout time.Duration) bool {
+// WaitForExtensionConnected polls until the extension connects, the timeout elapses,
+// or ctx is cancelled. Returns true if connected within the window, false otherwise.
+// Poll interval is extensionReadinessPollInterval (200ms), matching the extension's
+// /sync heartbeat cadence. ctx cancellation is honoured between polls.
+func (c *Capture) WaitForExtensionConnected(ctx context.Context, timeout time.Duration) bool {
 	if c.IsExtensionConnected() {
 		return true
 	}
-	deadline := time.Now().Add(timeout)
-	for time.Now().Before(deadline) {
-		time.Sleep(200 * time.Millisecond)
-		if c.IsExtensionConnected() {
-			return true
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	ticker := time.NewTicker(extensionReadinessPollInterval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return false
+		case <-ticker.C:
+			if c.IsExtensionConnected() {
+				return true
+			}
 		}
 	}
-	return false
 }
 
 // IsExtensionConnected returns true if the extension has synced within the

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 
@@ -126,10 +127,10 @@ func (h *ToolHandler) requirePilot(req JSONRPCRequest) (JSONRPCResponse, bool) {
 // Usage: if resp, blocked := h.requireExtension(req); blocked { return resp }
 func (h *ToolHandler) requireExtension(req JSONRPCRequest) (JSONRPCResponse, bool) {
 	timeout := h.extensionReadinessTimeout
-	if timeout == 0 {
+	if timeout <= 0 {
 		timeout = capture.ExtensionReadinessTimeout
 	}
-	if h.capture.WaitForExtensionConnected(timeout) {
+	if h.capture.WaitForExtensionConnected(context.Background(), timeout) {
 		return JSONRPCResponse{}, false
 	}
 	return JSONRPCResponse{JSONRPC: "2.0", ID: req.ID, Result: mcpStructuredError(
